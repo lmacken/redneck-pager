@@ -1,0 +1,97 @@
+# Makefile.pager - Redneck Rampage for the Hak5 WiFi Pineapple Pager
+#
+#   make -f Makefile.pager CROSS=mipsel-openwrt-linux-musl-      build/pager/redneck
+#                                                                build/headless/redneck
+#   make -f Makefile.pager HOST=1                                build/host/redneck
+#   make -f Makefile.pager HOST=1 SANITIZE=address,undefined     build/asan/redneck
+#
+# headless is the game without the hardware, which the tests run in an
+# emulator: the two are the same objects but for one. HOST is that built for
+# the machine this runs on. LTOJOBS is how many jobs each link may use.
+
+ifdef HOST
+  CC := gcc
+  CXX := g++
+  ARCH :=
+  NAME := $(if $(SANITIZE),asan,host)
+  OPT := -O1 -g $(if $(SANITIZE),-fsanitize=$(SANITIZE) -fsanitize-recover=address -fno-omit-frame-pointer)
+else
+  CC := $(CROSS)gcc
+  CXX := $(CROSS)g++
+  ARCH := -march=24kec -mtune=24kec -mbranch-likely
+  NAME := mips$(if $(NOLTO),-nolto)
+  # Unrolled twice as far as GCC goes by itself, as in the Doom and Duke ports:
+  # the loops that draw are a few instructions a pixel.
+  OPT := -O2 -fomit-frame-pointer $(if $(NOLTO),,-flto=$(or $(LTOJOBS),auto)) \
+    -funroll-loops --param max-unroll-times=16 --param max-unrolled-insns=400 \
+    --param max-average-unrolled-insns=160
+endif
+B := build/$(NAME)
+
+BOTH := $(OPT) $(ARCH) -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections $(EXTRA)
+CFLAGS := $(BOTH) -std=gnu99 -fsigned-char
+# the game is C++ (EDuke32's)
+CXXFLAGS := $(BOTH) -std=gnu++14 -funsigned-char -fno-exceptions -fno-rtti -fno-threadsafe-statics
+WARN := -Wall -Wno-unused-but-set-variable -Wno-misleading-indentation \
+  -Wno-char-subscripts -Wno-stringop-truncation -Wno-format-truncation
+
+# FRANK_REDNECK, ENGINE_EDUKE32_V7: Rednukem's game code on JFBuild, as
+# frank-redneck moved it there (UPSTREAM)
+DEFS := -DPAGER -DFRANK_REDNECK -DENGINE_EDUKE32_V7 -DNETCODE_DISABLE -DNO_GCC_BUILTINS \
+  -DUSE_POLYMOST=0 -DUSE_OPENGL=0 -DRENDERTYPESDL=1 -DUSE_ASM=0 -D__fastcall= -DFRANK_CACHE_BYTES=16777216
+CPPFLAGS := $(DEFS) -Drand=pager_rand -Ipager -Ijfbuild/include -Ijfbuild/src -Ijfmact \
+  -Ijfaudiolib/include -Ijfaudiolib/src
+# (the game's own compat.h, palette.h come before the engine's; the stubs are
+# for "..." includes only)
+GAMEFLAGS := $(DEFS) -include compat.h -iquote src/stubs -Isrc -Ijfbuild/include -Ijfmact \
+  -Ijfaudiolib/include -Ijfbuild/src -Ipager
+LDFLAGS := $(if $(HOST),,-static) -Wl,--gc-sections
+# (libstdc++ wants the unwinder, which the SDK's g++ leaves out of a static link)
+LIBS := -lm -lpthread $(if $(HOST),,-lstdc++ -lgcc_eh)
+
+SRCS := \
+  $(filter-out src/osdcmds.cpp,$(wildcard src/*.cpp)) \
+  $(addprefix jfmact/,util_lib.c file_lib.c control.c keyboard.c mouse.c mathutil.c \
+    scriplib.c animlib.c) \
+  $(addprefix jfbuild/src/,a-c.c asmprot.c baselayer.c cache1d.c compat.c crc32.c \
+    defs.c engine.c kplib.c mmulti_null.c osd.c pragmas.c scriptfile.c textfont.c \
+    talltextfont.c smalltextfont.c version.c) \
+  $(addprefix jfaudiolib/src/,drivers.c fx_man.c cd.c multivoc.c mix.c mixst.c \
+    pitch.c vorbis.c music.c midi.c driver_nosound.c asssys.c) \
+  $(addprefix pager/,pager_layer.c pager_blit.c direct.c pager_buttons.c pager_snd.c \
+    pager_game.cpp)
+OBJS := $(addprefix $(B)/,$(addsuffix .o,$(SRCS)))
+
+HEADLESS := $(B)/pager/pager_headless.c.o
+DEVICE := $(B)/pager/pager_device.c.o
+LINK = @mkdir -p $(@D); $(CXX) $(BOTH) $(LDFLAGS) -o $@ $^ $(LIBS)
+
+ifdef HOST
+all: $(B)/redneck
+$(B)/redneck: $(OBJS) $(HEADLESS)
+	$(LINK)
+else
+all: build/pager/redneck build/headless/redneck
+build/pager/redneck: $(OBJS) $(DEVICE)
+	$(LINK)
+build/headless/redneck: $(OBJS) $(HEADLESS)
+	$(LINK)
+endif
+
+$(B)/%.c.o: %.c Makefile.pager
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -MMD -c -o $@ $<
+
+$(B)/src/%.cpp.o: src/%.cpp Makefile.pager
+	@mkdir -p $(@D)
+	$(CXX) $(GAMEFLAGS) $(CXXFLAGS) -w -MMD -c -o $@ $<
+
+$(B)/pager/%.cpp.o: pager/%.cpp Makefile.pager
+	@mkdir -p $(@D)
+	$(CXX) $(GAMEFLAGS) $(CXXFLAGS) -w -MMD -c -o $@ $<
+
+clean:
+	rm -rf build
+
+.PHONY: all clean
+-include $(OBJS:.o=.d) $(HEADLESS:.o=.d) $(DEVICE:.o=.d)

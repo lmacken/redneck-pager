@@ -1,0 +1,19 @@
+# A container to try the game in without a Pager: Debian with compilers for this
+# machine, python3, shellcheck, and a qemu that plays the Pager's processor. The
+# compiler for the Pager is not in it (see tools/package).
+#
+#   qemu-user      the dynamically linked one. Unlike qemu-user-static it can
+#                  load plugins, which is how instructions are counted
+#                  (insncount.c).
+#   qemu-plugin.h  the plugin interface of this qemu (7.2, Debian 12), which
+#                  the Debian packages do not have
+#
+# podman build -t redneck-test tests/emu
+FROM docker.io/library/debian:bookworm-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      make gcc g++ libc6-dev python3 shellcheck qemu-user curl ca-certificates \
+ && curl -fsSL -o /usr/local/include/qemu-plugin.h \
+      https://gitlab.com/qemu-project/qemu/-/raw/v7.2.0/include/qemu/qemu-plugin.h \
+ && echo "19f277b037d05a8bcb5069f2f81a465d177208e5903048a915c56627d4c3748e  /usr/local/include/qemu-plugin.h" | sha256sum -c \
+ && rm -rf /var/lib/apt/lists/*

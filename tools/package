@@ -1,0 +1,52 @@
+#!/bin/bash
+# package - build the game for the Pager: build/package/redneck, the folder to
+# put into /root/payloads/user/games there, and the same as a zip,
+# build/redneck-pager.zip. The game's data is not in it (tools/get-demo).
+# It is for your own Pager: the README says why under "Why there is no download".
+#
+# The compiler is the OpenWrt SDK for the Pager's firmware: the one in
+# PAGER_SDK or build/openwrt-sdk, or else OpenWrt's own container of it, which
+# podman or docker downloads the first time (700 MB).
+#
+# Copyright (C) 2026 Luke Macken. GNU General Public License, version 2 or later.
+set -e
+R=$(cd "$(dirname "$0")/.." && pwd)
+SDK=${PAGER_SDK:-$R/build/openwrt-sdk}
+CROSS=$(echo "$SDK"/staging_dir/toolchain-mipsel_24kc_*/bin)/mipsel-openwrt-linux-musl-
+
+# which source this is built from
+if [ -z "$AT" ]; then
+    AT=$(git -C "$R" rev-parse HEAD 2>/dev/null) || AT="unknown"
+    [ -z "$(git -C "$R" status --porcelain 2>/dev/null)" ] || AT="$AT, and changes that are not in it"
+fi
+
+if [ ! -x "${CROSS}gcc" ]; then
+    [ -z "$PAGER_SDK" ] || { echo "package: no OpenWrt SDK in $PAGER_SDK" >&2; exit 1; }
+    # (what podman's root makes is yours; docker's would be root's)
+    if BOX=$(command -v podman); then AS=0; elif BOX=$(command -v docker); then AS=$(id -u):$(id -g)
+    else echo "package: it needs podman or docker, or an OpenWrt SDK (PAGER_SDK=)" >&2; exit 1; fi
+    exec "$BOX" run --rm --platform linux/amd64 --user "$AS" --security-opt label=disable \
+        -v "$R:$R" -e PAGER_SDK=/builder -e AT="$AT" \
+        docker.io/openwrt/sdk:ramips-mt76x8-24.10.0 "$R/tools/package"
+fi
+export STAGING_DIR="$SDK/staging_dir"
+
+make -s -j"$(nproc)" -C "$R/engine" -f Makefile.pager CROSS="$CROSS"
+TO=${PACKAGE_TO:-$R/build}      # (the tests have it made elsewhere)
+D=$TO/package/redneck
+mkdir -p "$D"
+"${CROSS}strip" -o "$D/redneck" "$R/engine/build/pager/redneck"
+cp "$R/payloads/user/games/redneck/payload.sh" "$D/"
+cp "$R/engine/GPL.TXT" "$D/GPL.TXT"
+cp "$R/engine/jfbuild/buildlic.txt" "$D/BUILDLIC.TXT"
+cp "$R/engine/pager/MUSL.TXT" "$D/"
+{ cat "$R/NOTICE.txt"; echo "  commit $AT"; } > "$D/NOTICE.txt"
+chmod +x "$D/redneck" "$D/payload.sh"
+python3 - "$TO/package" "$TO/redneck-pager.zip" <<'P'
+import os, sys, zipfile
+root, out = sys.argv[1:]
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    for n in ("payload.sh", "redneck", "NOTICE.txt", "GPL.TXT", "BUILDLIC.TXT", "MUSL.TXT"):
+        z.write(f"{root}/redneck/{n}", f"redneck/{n}")
+P
+echo "ready: build/package/redneck (and build/redneck-pager.zip), for your own Pager only"

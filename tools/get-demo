@@ -1,0 +1,47 @@
+#!/bin/bash
+# get-demo - the free demo of Redneck Rampage, version 0.7 of 1997, into data/
+# (or the directory given), for the tests and for the Pager.
+#
+# The game's files are not in this repository. The demo's terms (HELPYALL.TXT)
+# let you copy it for your own use, and not pass it on for money. So this
+# downloads all of it from the Internet Archive, makes sure that it is the
+# original, and takes the one file that is needed out of it here. It needs
+# curl and python3.
+#
+# Copyright (C) 2026 Luke Macken. GNU General Public License, version 2 or later.
+set -e
+FROM=https://archive.org/download/RedneckRampageDemo/redneckd.zip
+ZIP=c1257d94ae2f81e2bebdb08314cc92a62a5c79856f85627978cf2dcb3b07e7ce
+GRP=363fa67217f3e84acecd8c7715cf514f036774ba511c56e855e46fee97c87725
+TO=${1:-$(cd "$(dirname "$0")/.." && pwd)/data}
+
+is() { echo "$1  $2" | sha256sum -c --quiet >/dev/null 2>&1; }
+
+mkdir -p "$TO"
+cd "$TO"
+if is $GRP REDNECK.GRP; then
+    echo "$PWD/REDNECK.GRP is here already"
+    exit 0
+fi
+if [ -e REDNECK.GRP ]; then
+    echo "get-demo: there is another REDNECK.GRP in $PWD, of the full game maybe: it stays." >&2
+    echo "Give another directory: tools/get-demo DIRECTORY" >&2
+    exit 1
+fi
+if ! is $ZIP redneckd.zip; then
+    curl -fsSL --connect-timeout 15 -o redneckd.zip.part "$FROM" ||
+        { echo "get-demo: could not download $FROM" >&2; exit 1; }
+    is $ZIP redneckd.zip.part ||
+        { rm -f redneckd.zip.part; echo "get-demo: not the original demo: $FROM" >&2; exit 1; }
+    mv redneckd.zip.part redneckd.zip
+fi
+
+python3 -I - <<'P'
+import zipfile
+with zipfile.ZipFile("redneckd.zip") as z:
+    for n in ("HELPYALL.TXT", "REDNECK.GRP"):
+        with open(n, "wb") as f:
+            f.write(z.read("RDDEMO/DEMO/" + n))
+P
+is $GRP REDNECK.GRP || { echo "get-demo: REDNECK.GRP did not unpack right" >&2; exit 1; }
+echo "$PWD/REDNECK.GRP (its terms: HELPYALL.TXT; the whole demo: redneckd.zip)"

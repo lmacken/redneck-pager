@@ -1,0 +1,15 @@
+Where the source in this directory comes from, and at which commit:
+
+src         Rednukem, NBlood's source/rr (https://github.com/NBlood/NBlood) at
+            6f382f31050dcfe5b8337f70a1c4095468e0034b, as frank-redneck
+            (https://github.com/rh1tech/frank-redneck, third_party/rednukem)
+            moved it onto JFBuild, at 620729c0ebf8b42a2c59e0d121d622cae254eb2d
+jfbuild     https://github.com/jonof/jfbuild    cea2e55cefb65bc5c3bf536a0aec6e115350c269
+jfmact      https://github.com/jonof/jfmact     731c0cc4aabd3cc0f510c9322825f1b61b2e47b3
+            (control.*, animlib.*: with frank-redneck's changes)
+jfaudiolib  https://github.com/jonof/jfaudiolib 9a10db00ae8053a549ccb745a1e240b51bb3a7e0
+
+jfbuild, jfaudiolib and pager are as they were in the Duke Nukem 3D port for
+the Pager (https://github.com/lmacken/duke-pager) at
+30f2cb2, with what Rednukem needs besides (FRANK_REDNECK, ENGINE_EDUKE32_V7)
+taken over from frank-redneck's JFBuild.

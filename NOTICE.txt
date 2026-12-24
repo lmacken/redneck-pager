@@ -1,0 +1,49 @@
+Redneck Rampage for the Hak5 WiFi Pineapple Pager
+
+A port made by a fan, for nothing. Redneck Rampage and WiFi Pineapple are
+trademarks of their owners, who have nothing to do with it. The game's data is
+not part of it. There is NO WARRANTY, to the extent the law permits: see GPL.TXT.
+
+What is in it, and under which terms:
+
+Rednukem, the game's code, from NBlood (https://github.com/NBlood/NBlood)
+  Copyright (C) 2019-2020 sirlemonhead, Nuke.YKT; 2016 EDuke32 developers and
+  contributors; 1996, 2003 3D Realms Entertainment
+  GNU General Public License, version 2 (GPL.TXT)
+  in it, the movie player InterplayDecoder, Copyright (C) 2020 sirlemonhead
+  GNU Lesser General Public License, version 2.1 or later
+frank-redneck, which moved Rednukem onto JFBuild
+  (https://github.com/rh1tech/frank-redneck)
+  Copyright (C) 2026 Mikhail Matveev
+  GNU General Public License, version 2 (GPL.TXT)
+JFMACT and JFAudioLib (http://www.jonof.id.au)
+  Copyright (C) 2007-2021 Jonathon Fowler; 1996, 2003 3D Realms Entertainment;
+  1994-1995 Apogee Software, Ltd.; 1993-1995 James R. Dose
+  GNU General Public License, version 2 or later (GPL.TXT)
+JFBuild, Jonathon Fowler's port of the Build engine, and in it KPLIB by Ken
+Silverman, with contributions by Richard Gobeille
+  // "Build Engine & Tools" Copyright (c) 1993-1997 Ken Silverman
+  // Ken Silverman's official web site: "http://www.advsys.net/ken"
+  // See the included license file "BUILDLIC.TXT" for license info.
+The pictures of the game in img/
+  Redneck Rampage, Copyright (C) 1997 Xatrix Entertainment, Inc.
+  They are here to show what this is, and are not under the GPL.
+The changes for the Pager
+  Copyright (C) 2026 Luke Macken
+  GNU General Public License, version 2 or later (GPL.TXT); those to JFBuild,
+  and pager_layer.c and direct*, which are made from it, under BUILDLIC.TXT
+libstdc++ and libgcc (in the built program)
+  Copyright (C) Free Software Foundation, Inc.
+  GNU General Public License, version 3 or later, with the GCC Runtime Library
+  Exception
+musl, the C library (in the built program)
+  Copyright (C) 2005-2020 Rich Felker, et al.
+  MIT License, and others for parts of it (MUSL.TXT)
+
+BUILDLIC.TXT lets the Build engine be passed on over the internet and free of
+charge only, and GPL.TXT allows no such condition on the rest. So the built
+program is for whoever built it: please don't pass it on. The source's README.md
+says more, under "Why there is no download".
+
+The source was never released by the game's makers: Rednukem is what others
+worked out from the game and wrote on top of Duke Nukem 3D's, which was.

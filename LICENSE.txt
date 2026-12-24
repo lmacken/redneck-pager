@@ -1,0 +1,21 @@
+There is no single licence for what is in this repository: every file stays
+under its own.
+
+  engine/GPL.TXT                 The GNU General Public License, version 2: the
+                                 game (engine/src). Its libraries, and all that
+                                 was written for the Pager, with the payload and
+                                 the tools: version 2 or later.
+
+  engine/jfbuild/buildlic.txt    Ken Silverman's licence for the Build engine:
+                                 engine/jfbuild/, and pager_layer.c and direct*
+                                 in engine/pager/, which are derived from it.
+                                 No commercial use.
+
+  img/                           The pictures of the game show Redneck Rampage,
+                                 (C) 1997 Xatrix Entertainment, and are not under
+                                 the GPL. What is drawn around them is.
+
+  NOTICE.txt                     Everybody whose work is in this, and the terms.
+
+The program that is built from both may not be passed on: README.md says why,
+under "Why there is no download". The game's data is not here.
