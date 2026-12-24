@@ -1,4 +1,5 @@
 // frank-redneck: compat_rr.h's definitions
+// Changed on 2026-12-24 by Luke Macken, for the WiFi Pineapple Pager
 #include "compat.h"
 
 int32_t display_mirror;
@@ -32,7 +33,7 @@ int32_t FindDistance3D(int32_t x, int32_t y, int32_t z)
 {
     x = klabs(x);
     y = klabs(y);
-    z = klabs(z);
+    z = klabs(z >> 4); /* heights are 16 times finer (EDuke32's sepdist()) */
     if (x < y)
         swaplong(&x, &y);
     if (x < z)

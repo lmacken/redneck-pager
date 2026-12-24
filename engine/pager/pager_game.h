@@ -17,6 +17,7 @@ void pager_state_line(char *buf, int size);     // the player, in words
 
 // Stands the player in sector n, looking one of four ways, with nothing able
 // to hurt them. 0: it is no room (too low, or no such sector); -1: no more.
+int  pager_stand(int x, int y, int angle);
 int  pager_visit(int n, int way);
 
 #ifdef __cplusplus

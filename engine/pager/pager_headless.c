@@ -13,6 +13,7 @@
 //   --sweep WAYS        look into every sector of the level from its middle,
 //                       WAYS ways round, for two frames each, and stop
 //   --place SECTOR,WAY  start in the middle of that sector (WAY 0-3)
+//   --place X,Y,ANGLE   or at that spot (ANGLE 0-2047)
 //   --dump F,..         write what the panel is sent as DIR/frame-F.ppm, turned
 //                       the way it is looked at
 //   --dumpdir DIR       (default .)
@@ -415,12 +416,16 @@ static void sweep(void)
 
 void backend_tic(void)
 {
-	int sector, way;
+	int sector, way, x, y, angle, ok;
 
 	if (opt_sweep)
 		sweep();
 	if (opt_place && !pager_in_menu() && pager_tics >= 30) {
-		if (sscanf(opt_place, "%d,%d", &sector, &way) != 2 || pager_visit(sector, way) != 1)
+		if (sscanf(opt_place, "%d,%d,%d", &x, &y, &angle) == 3)
+			ok = pager_stand(x, y, angle);
+		else
+			ok = sscanf(opt_place, "%d,%d", &sector, &way) == 2 && pager_visit(sector, way) == 1;
+		if (!ok)
 			die("cannot stand there", opt_place);
 		opt_place = NULL;
 	}

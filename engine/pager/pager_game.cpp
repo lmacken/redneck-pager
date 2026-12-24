@@ -173,9 +173,37 @@ void pager_state_line(char *buf, int size)
 		p->inven_icon, ud.overhead_on);
 }
 
-int pager_visit(int n, int way)
+static void stand(int n, int x, int y, int angle)
 {
 	DukePlayer_t *p = me();
+
+	ud.god = 1;
+	p->timebeforeexit = 0;
+	p->pos.x = p->opos.x = p->bobpos.x = x;
+	p->pos.y = p->opos.y = p->bobpos.y = y;
+	p->pos.z = p->opos.z = getflorzofslope(n, x, y) - PHEIGHT;
+	p->vel.x = p->vel.y = p->vel.z = 0;
+	p->cursectnum = n;
+	p->q16ang = p->oq16ang = fix16_from_int(angle & 2047);
+	p->q16horiz = p->oq16horiz = F16(100);
+	vec3_t at = { x, y, getflorzofslope(n, x, y) };
+	setsprite(p->i, &at);
+}
+
+int pager_stand(int x, int y, int angle)
+{
+	int n;
+
+	for (n = 0; n < numsectors; n++)
+		if (inside(x, y, n) == 1) {
+			stand(n, x, y, angle);
+			return 1;
+		}
+	return 0;
+}
+
+int pager_visit(int n, int way)
+{
 	int i, w, x = 0, y = 0;
 
 	if (n >= numsectors) return -1;
@@ -202,17 +230,7 @@ int pager_visit(int n, int way)
 	}
 	if (inside(x, y, n) != 1) return 0;
 
-	ud.god = 1;
-	p->timebeforeexit = 0;
-	p->pos.x = p->opos.x = p->bobpos.x = x;
-	p->pos.y = p->opos.y = p->bobpos.y = y;
-	p->pos.z = p->opos.z = sector[n].floorz - PHEIGHT;
-	p->vel.x = p->vel.y = p->vel.z = 0;
-	p->cursectnum = n;
-	p->q16ang = p->oq16ang = fix16_from_int(way * 512 + 256);
-	p->q16horiz = p->oq16horiz = F16(100);
-	vec3_t at = { x, y, sector[n].floorz };
-	setsprite(p->i, &at);
+	stand(n, x, y, way * 512 + 256);
 	return 1;
 }
 

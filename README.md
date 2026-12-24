@@ -35,9 +35,10 @@ two commands, and copy it over by USB. The free demo from 1997 is all you need.
 
 | | |
 |:---:|:---:|
-| ![The player looks around on a road, is run over by a truck, and falls over](img/truck.gif)<br>🛻 Look both ways | ![A shotgun fired at an old man in a field, with chickens behind him](img/shotgun.gif)<br>🔫 Get off my land |
-| ![Dynamite exploding over a field](img/dynamite.gif)<br>🧨 Fishin' tackle | ![A fight between the hay bales in a barn](img/barn.gif)<br>🌾 Barn dance |
-| ![The game's menu, carved in wood](img/menu.png)<br>🪵 Fine craftsmanship | ![A man behind the counter of a country store shoots](img/store.png)<br>🏪 No refunds |
+| ![Dynamite is lit with a match and thrown at a silo with a bullseye on it, which blows a hole into it](img/silo.gif)<br>🧨 Hit the bullseye, open the silo | ![Two big bearded men with shotguns, up close, while mosquitos fly in](img/billy-rays.gif)<br>🧔 Billy Ray, and Billy Ray |
+| ![A mosquito the size of a dog is shot out of the air, and more come](img/mosquitos.gif)<br>🦟 Skeeter shootin' | ![An alien under a sign: he'll kick yer ass in the full game](img/alien.gif)<br>👽 The boss sends his regards |
+| ![The player looks around on a road, is run over by a truck, and falls over](img/truck.gif)<br>🛻 Look both ways | ![A shotgun fired at an old man in a field, with chickens behind him](img/chickens.gif)<br>🐔 Get off my land |
+| ![A shootout with the man behind the counter of a country store](img/store.gif)<br>🏪 No refunds | ![A fight between the hay bales in a barn](img/barn.gif)<br>🌾 Barn dance |
 
 These come from the port itself, dot for dot, brightened a little for this page. Some of
 the scenes were set up with cheats.
@@ -104,9 +105,15 @@ In menus and for questions, 🟢 is **yes** and 🔴 is **no**.
 ## 💡 Tips
 
 - 🛻 **Stay off the road.** The truck does not brake.
+- 🧨 **Dynamite takes two presses**: one lights it, the next throws it. Then look for
+  something with a bullseye on it.
+- 👽 **Find the alien.** The demo has no boss to fight, but one is waiting in the woods
+  with a message.
 - 💾 **Save often.** Green + Power: a short pause, and no name to type.
 - 🤫 **Cheating?** With a USB keyboard, type `rdall` for every weapon and item, or
-  `rdelvis` to be invincible.
+  `rdelvis` to be invincible. The demo's own weapons are the crowbar, the pistol, the
+  shotgun and the dynamite. The others do shoot, but it has no pictures of them. On
+  the hardest level, cheats don't work.
 - ⏱️ **How fast is it?** Put an empty file called `fpslog` in the game's folder on the
   Pager. After you quit, `fps.log` is next to it.
 - 🕹️ **Rather like 1997?** An empty file called `classic` in the same place brings the
@@ -132,6 +139,8 @@ buttons pressed at random, and while filming the scenes above:
 
 - 🕳️ The demo's scripts have one setting less than the full game's, so the ones after it
   went to the wrong places, and in some rooms the first bullet hole stopped the game.
+- 🧨 Height counted 16 times too much in distances, so explosions hardly reached anything
+  above or below them. The silo in the demo could not be opened.
 - 👻 A sprite was still read after it had been deleted.
 - 🎬 The movie player read words from odd addresses, which crashes on a MIPS processor.
 - ➗ A missing picture in the menu led to a division by zero.
