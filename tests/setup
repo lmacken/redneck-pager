@@ -1,0 +1,32 @@
+#!/bin/bash
+# setup - what tests/run needs besides the game's data. Once; it needs podman
+# or docker, and the network.
+#
+#   build/openwrt-sdk   the compiler for the Pager's firmware (400 MB), out of
+#                       OpenWrt's own container (a download of 700 MB). With
+#                       PAGER_SDK set to an SDK that is there already, not.
+#   redneck-test        the container image that the tests run in
+#                       (tests/emu/Containerfile)
+#
+# Copyright (C) 2026 Luke Macken. GNU General Public License, version 2 or later.
+set -e
+R=$(cd "$(dirname "$0")/.." && pwd)
+BOX=$(command -v podman || command -v docker) || { echo "setup: it needs podman or docker" >&2; exit 1; }
+
+SDK=$R/build/openwrt-sdk
+if [ -z "$PAGER_SDK" ] && ! ls -d "$SDK"/staging_dir/toolchain-* >/dev/null 2>&1; then
+    echo "setup: the compiler for the Pager"
+    mkdir -p "$SDK.part"
+    "$BOX" run --rm --platform linux/amd64 docker.io/openwrt/sdk:ramips-mt76x8-24.10.0 \
+        sh -c 'cd /builder && tar c staging_dir/toolchain-* staging_dir/host/lib' | tar x -C "$SDK.part"
+    ls -d "$SDK.part"/staging_dir/toolchain-*/bin/mipsel-openwrt-linux-musl-gcc >/dev/null
+    mv "$SDK.part" "$SDK"
+fi
+
+# (named after what makes it: when that changes, so does the image)
+IMAGE=redneck-test:$(sha256sum "$R/tests/emu/Containerfile" | cut -c1-12)
+if ! "$BOX" image inspect "$IMAGE" >/dev/null 2>&1; then
+    echo "setup: the image $IMAGE"
+    "$BOX" build -t "$IMAGE" -f "$R/tests/emu/Containerfile" "$R/tests/emu"
+fi
+echo "ready: tests/run"

@@ -13,6 +13,8 @@
 **[🚧 Not done yet](#-not-done-yet)** ·
 **[🔒 Why no download?](#-why-there-is-no-download)**
 
+[![tests](https://github.com/lmacken/redneck-pager/actions/workflows/tests.yml/badge.svg)](https://github.com/lmacken/redneck-pager/actions/workflows/tests.yml)
+
 </div>
 
 Redneck Rampage (1997) on the Hak5 WiFi Pineapple Pager. It is
@@ -109,7 +111,8 @@ In menus and for questions, 🟢 is **yes** and 🔴 is **no**.
   something with a bullseye on it.
 - 👽 **Find the alien.** The demo has no boss to fight, but one is waiting in the woods
   with a message.
-- 💾 **Save often.** Green + Power: a short pause, and no name to type.
+- 💾 **Save often.** Green + Power. The first time it asks where: press Green twice.
+  From then on it takes a short pause, and no questions.
 - 🤫 **Cheating?** With a USB keyboard, type `rdall` for every weapon and item, or
   `rdelvis` to be invincible. The demo's own weapons are the crowbar, the pistol, the
   shotgun and the dynamite. The others do shoot, but it has no pictures of them. On
@@ -146,6 +149,17 @@ buttons pressed at random, and while filming the scenes above:
 - ➗ A missing picture in the menu led to a division by zero.
 - 📏 Tables for the joystick, the mouse and the colours were read past their ends.
 
+And by the tests, once there were some:
+
+- 🔫 The demo has its own numbers for three kinds of shot. Billy Ray's shotgun and the
+  old man's rifle never hit anything, and Leonard's shotgun and crowbar did next to no
+  damage. **It is a harder game now, and a fairer one.**
+- 🐌 It played 25 steps a second instead of 30, as many as there were pictures.
+- 🚪 There was no way out of the help pages and the credits.
+- 🌑 The game was not darkened behind the menu, which made it hard to read.
+- 📼 Recording a demo crashed on a MIPS processor, for those odd addresses again.
+- 🤴 The V in `rdelvis` opened the console.
+
 Every file that was changed says so at its top, and [`engine/UPSTREAM`](engine/UPSTREAM)
 has the exact versions to compare with.
 
@@ -156,7 +170,7 @@ has the exact versions to compare with.
 - ❓ The help screen shows a PC's keys, and some options (video mode, controls, sound
   device) make no sense here.
 - 📼 The demo's own recorded game (`DEMO1.DMO`) is not played: Rednukem's are different.
-- 🧪 The Duke port has a test suite. This one does not yet.
+- 🎚️ What you change in the options, keys aside, lasts until you quit.
 
 ## 🔒 Why there is no download
 
@@ -188,7 +202,14 @@ this and see something wrong, or would allow more, please open an issue.
 | 📟 `engine/pager/` | everything that is the Pager's: screen, buttons, sound |
 | 📦 `payloads/` | the payload |
 | 🛠️ `tools/` | getting the demo, packaging |
-| 🧪 `tests/emu/` | a container with an emulator of the Pager's processor |
+| 🧪 `tests/` | what has to work, tried in an emulator of the Pager's processor ([how](tests/README.md)) |
+
+```bash
+tests/setup     # once: a compiler and a container, with podman or docker
+tests/run       # builds it four ways and plays the demo, in two minutes or so
+```
+
+GitHub runs the same tests for every push to `main` and every pull request.
 
 `engine/Makefile.pager` also builds the game for your own computer and without a screen:
 it then takes its buttons from the command line and writes pictures to files. That is how

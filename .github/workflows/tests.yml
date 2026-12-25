@@ -1,0 +1,92 @@
+# The tests (tests/README.md) on every push to main and every pull request: all
+# four builds, the Pager's program in an emulator of its processor, and
+# everything once more under the sanitizers.
+#
+# What a runner fetches, and keeps between runs:
+#   the free demo           as it came out in 1997 (tools/get-demo)
+#   the Pager's compiler    400 MB, out of OpenWrt's container (tests/setup)
+#   the tests' container    500 MB (tests/emu/Containerfile)
+#
+# Nothing that is built here leaves the runner, and neither do the game's data
+# or pictures of it: README.md says why, under "Why there is no download". What
+# is kept of a failed run is what the game printed.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Cache the demo
+        uses: actions/cache@v6
+        with:
+          path: data/redneckd.zip
+          key: demo-${{ hashFiles('tools/get-demo') }}
+
+      - name: The demo
+        run: tools/get-demo
+
+      - name: Cache the compiler
+        uses: actions/cache@v6
+        with:
+          path: build/openwrt-sdk
+          key: compiler-${{ hashFiles('tests/setup') }}
+
+      - name: Cache the container
+        id: box
+        uses: actions/cache@v6
+        with:
+          path: build/redneck-test.tar
+          key: box-${{ hashFiles('tests/emu/Containerfile') }}
+
+      - name: The compiler and the container
+        run: |
+          [ ! -f build/redneck-test.tar ] || podman load -q -i build/redneck-test.tar
+          tests/setup
+          [ -f build/redneck-test.tar ] ||
+            podman save -q -o build/redneck-test.tar "$(podman images --format '{{.Repository}}:{{.Tag}}' | grep -m1 redneck-test:)"
+
+      - name: Tests
+        run: |
+          set -o pipefail
+          tests/run 2>&1 | tee build/tests.log
+
+      - name: Summary
+        if: always()
+        run: |
+          [ -f build/tests.log ] || exit 0
+          {
+            echo '```'
+            grep -v '^ok ' build/tests.log | tail -n 100
+            grep '^ok .*[a-z]' build/tests.log | cut -c1-150 | sort
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # (only what was printed: the folders have the game's data in them)
+      - name: What the game printed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs
+          path: |
+            build/tests.log
+            build/tests/run/**/log
+          retention-days: 14
+          if-no-files-found: ignore

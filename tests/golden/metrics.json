@@ -1,0 +1,9 @@
+{
+ "draw-death.other": 328,
+ "draw-level.other": 790,
+ "draw-screens.other": 389,
+ "draw-small.other": 125,
+ "perf-1.insns": 2431183,
+ "perf-1.model_ms": 9.253,
+ "sound-shots.rms": 13370
+}

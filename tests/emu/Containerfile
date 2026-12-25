@@ -1,6 +1,6 @@
-# A container to try the game in without a Pager: Debian with compilers for this
-# machine, python3, shellcheck, and a qemu that plays the Pager's processor. The
-# compiler for the Pager is not in it (see tools/package).
+# What tests/run runs in: Debian with compilers for this machine, python3,
+# shellcheck, and a qemu that plays the Pager's processor. The compiler for
+# the Pager is not in it: tests/setup puts that into build/openwrt-sdk.
 #
 #   qemu-user      the dynamically linked one. Unlike qemu-user-static it can
 #                  load plugins, which is how instructions are counted
@@ -8,7 +8,7 @@
 #   qemu-plugin.h  the plugin interface of this qemu (7.2, Debian 12), which
 #                  the Debian packages do not have
 #
-# podman build -t redneck-test tests/emu
+# Built by tests/setup.
 FROM docker.io/library/debian:bookworm-slim
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
