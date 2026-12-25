@@ -1,6 +1,9 @@
 // frank-redneck: compat_rr.h's definitions
 // Changed on 2026-12-24 by Luke Macken, for the WiFi Pineapple Pager
 #include "compat.h"
+#ifdef PAGER
+#include "direct.h"
+#endif
 
 int32_t display_mirror;
 spriteext_t frank_spriteext[MAXSPRITES];
@@ -78,6 +81,12 @@ char SF2_BankFile[260];
 void videoFadeToBlack(int32_t moreopaque)
 {
     frank_rq_flush();
+#ifdef PAGER
+    if (direct) {   // (as much light as those two shades leave: 17% and 44%)
+        direct_fadeimage(direct_image, direct_image, 0, 0, 0, moreopaque ? 53 : 36);
+        return;
+    }
+#endif
     uint8_t const *const shade = palookup[0] + (moreopaque ? 24 : 16) * 256;
     if (!palookup[0] || !frameplace) return;
     for (int y = 0; y < ydim; y++) {
@@ -146,7 +155,7 @@ frank_userinput_t *frank_getuserinput(void)
     (CONTROL_GetUserInput)(&frank_ui);
     frank_fui.b_advance = frank_ui.button0;
     frank_fui.b_escape = frank_ui.button1;
-    frank_fui.b_return = KB_KeyDown[sc_BackSpace];
+    frank_fui.b_return = KB_KeyDown[sc_BackSpace] || frank_ui.button1; // (or there is no way out of the help pages)
     frank_fui.dir = frank_ui.dir;
     return &frank_fui;
 }

@@ -1401,6 +1401,20 @@ static int32_t C_ParseCommand(int32_t loop)
 
                 C_GetNextValue(LABEL_DEFINE);
 
+                // The demo of Redneck Rampage has other numbers for three of the shots
+                // than the full game, whose numbers the game's code knows. (Or Billy Ray
+                // and the old man never hit anything, and the player's own crowbar and
+                // shotgun do next to no damage.)
+                if (RR && !RRRA)
+                {
+                    static const struct { const char *name; int demo, full; } shots[] =
+                        { { "CROWBAR", 1690, 3340 }, { "AK47", 1705, 3380 }, { "SHOTGUN", 1782, 3350 } };
+
+                    for (auto const &shot : shots)
+                        if (*(g_scriptPtr-1) == shot.demo && !Bstrcmp(label+(g_labelCnt<<6), shot.name))
+                            *(g_scriptPtr-1) = shot.full;
+                }
+
                 i = hash_find(&h_labels,label+(g_labelCnt<<6));
                 if (i>=0)
                 {

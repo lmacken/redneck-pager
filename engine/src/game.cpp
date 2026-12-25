@@ -1406,7 +1406,7 @@ FRANK_HOT void G_DrawRooms(int32_t playerNum, int32_t smoothRatio)
 #ifdef DEBUG_MIRRORS_ONLY
         gotpic[MIRROR>>3] |= (1<<(MIRROR&7));
 #else
-        if (RR && sector[CAMERA(sect)].lotag == 848)
+        if (RR && CAMERA(sect) >= 0 && sector[CAMERA(sect)].lotag == 848)
         {
             yax_preparedrawrooms();
             renderDrawRoomsQ16(CAMERA(pos.x),CAMERA(pos.y),CAMERA(pos.z),CAMERA(q16ang),CAMERA(q16horiz),CAMERA(sect));
@@ -8778,22 +8778,25 @@ MAIN_LOOP_RESTART:
 
                 frameJustDrawn = false;
 
-#ifdef NETCODE_DISABLE
-                if (RRRA && g_player[myconnectindex].ps->on_motorcycle)
-                    P_GetInputMotorcycle(myconnectindex);
-                else if (RRRA && g_player[myconnectindex].ps->on_boat)
-                    P_GetInputBoat(myconnectindex);
-                else
-                    P_GetInput(myconnectindex);
-
-                inputfifo[g_player[myconnectindex].movefifoend&(MOVEFIFOSIZ-1)][myconnectindex] = localInput;
-                g_player[myconnectindex].movefifoend++;
-#endif
-
                 do
                 {
                     if (ready2send == 0) break;
+#ifdef NETCODE_DISABLE
+                    // One for each tic, as Net_GetInput() has it: a picture can take longer
+                    // than a tic, and without one a tic is lost. (At the 25 pictures a
+                    // second of the Pager the game went at 25 tics a second, not 30.)
+                    if (RRRA && g_player[myconnectindex].ps->on_motorcycle)
+                        P_GetInputMotorcycle(myconnectindex);
+                    else if (RRRA && g_player[myconnectindex].ps->on_boat)
+                        P_GetInputBoat(myconnectindex);
+                    else
+                        P_GetInput(myconnectindex);
+
+                    inputfifo[g_player[myconnectindex].movefifoend&(MOVEFIFOSIZ-1)][myconnectindex] = localInput;
+                    g_player[myconnectindex].movefifoend++;
+#else
                     Net_GetInput();
+#endif
 
                     ototalclock += TICSPERFRAME;
 

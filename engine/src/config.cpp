@@ -427,7 +427,9 @@ void CONFIG_SetDefaults(void)
         Bstrcpy((char*)oldkeydefaults[gamefunc_MedKit<<1], "W");
         Bstrcpy((char*)oldkeydefaults[gamefunc_Steroids<<1], "M");
         Bstrcpy((char*)oldkeydefaults[gamefunc_Show_Opponents_Weapon<<1], "E");
+#ifndef PAGER   // (it stays on `: with V it opened in the middle of typing RDELVIS)
         Bstrcpy((char*)oldkeydefaults[gamefunc_Show_Console<<1], "V");
+#endif
     }
 
 #ifdef PAGER

@@ -17,6 +17,8 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
+Changed on 2026-12-24 by Luke Macken, for the WiFi Pineapple Pager
 */
 //-------------------------------------------------------------------------
 
@@ -827,7 +829,13 @@ static int32_t readspecdata(const dataspec_t *spec, int32_t fil, uint8_t **dumpv
     return 0;
 }
 
-#define UINT(bits) uint##bits##_t
+// (what a demo keeps lies at odd addresses as well, where a MIPS processor
+// cannot read more than a byte at a time unless the compiler knows)
+typedef uint8_t  odd8_t;
+typedef uint16_t odd16_t __attribute__((aligned(1)));
+typedef uint32_t odd32_t __attribute__((aligned(1)));
+typedef uint64_t odd64_t __attribute__((aligned(1)));
+#define UINT(bits) odd##bits##_t
 #define BYTES(bits) (bits>>3)
 #define VAL(bits,p) (*(UINT(bits) const *)(p))
 #define WVAL(bits,p) (*(UINT(bits) *)(p))
@@ -876,8 +884,8 @@ static void docmpsd(const void *ptr, void *dump, uint32_t size, uint32_t cnt, ui
 #define CPDATA(Datbits)                                                  \
     do                                                                   \
     {                                                                    \
-        auto p     = (UINT(Datbits) const *)ptr;                         \
-        auto op    = (UINT(Datbits) *)dump;                              \
+        UINT(Datbits) const *p = (UINT(Datbits) const *)ptr;             \
+        UINT(Datbits) *op      = (UINT(Datbits) *)dump;                  \
         int  nelts = tabledivide32_noinline(size * cnt, BYTES(Datbits)); \
         if (nelts > 65536)                                               \
             CPELTS(32, Datbits);                                         \

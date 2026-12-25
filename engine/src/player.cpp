@@ -17,6 +17,8 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program; if not, write to the Free Software
 Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+
+Changed on 2026-12-24 by Luke Macken, for the WiFi Pineapple Pager
 */
 //-------------------------------------------------------------------------
 
@@ -5594,7 +5596,7 @@ static void P_ProcessWeapon(int playerNum)
     int16_t *const      weaponFrame  = &pPlayer->kickback_pic;
     int const           playerShrunk = (sprite[pPlayer->i].yrepeat < (RR ? 8 : 32));
     uint32_t            playerBits   = g_player[playerNum].inputBits->bits;
-    int const           sectorLotag  = sector[pPlayer->cursectnum].lotag;
+    int const           sectorLotag  = pPlayer->cursectnum >= 0 ? sector[pPlayer->cursectnum].lotag : 0;
 
     if (REALITY)
         return RT_P_ProcessWeapon(playerNum);
@@ -9270,7 +9272,7 @@ HORIZONLY:;
         else if (klabs(floorZ - ceilZ) < ZOFFSET5 && isanunderoperator(sector[pPlayer->cursectnum].lotag))
             G_ActivateBySector(pPlayer->cursectnum, pPlayer->i);
 
-        if (RR && sector[pPlayer->cursectnum].ceilingz > (sector[pPlayer->cursectnum].floorz-ZOFFSET4))
+        if (RR && pPlayer->cursectnum >= 0 && sector[pPlayer->cursectnum].ceilingz > (sector[pPlayer->cursectnum].floorz-ZOFFSET4))
         {
             P_QuickKill(pPlayer);
             return;
