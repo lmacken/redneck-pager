@@ -255,6 +255,10 @@ ITEMS = play("play-items", E1L1 + ["--frames", "560", "--state", "1", "--hash", 
     "340:up:60,350:power:3,380:power:12,383:left:20,430:power:20"])
 KEYBOARD = play("play-keyboard", E1L1 + ["--frames", "300", "--state", "1", "--keys",
     "100:up:30,140:down:20,170:left:15,200:right:15,230:rctrl:3,260:esc,275:down,285:down"])
+# every letter, number and sign once, and then some steps
+EVERY = play("play-every-key", E1L1 + ["--frames", "330", "--state", "1", "--keys",
+    ",".join(f"{40 + i * 5}:{k}:2" for i, k in enumerate("1234567890-=qwertyuiop[]asdfghjkl;'`\\zxcvbnm./")) +
+    ",290:up:30"])
 
 
 def turned(a, b):
@@ -373,6 +377,17 @@ def _(lab, golden, notes):
         c(turned(r.at(199)["ang"], r.at(220)["ang"]) > 100, "right did not turn right")
         c(r.at(250)["ammo"] < r.at(229)["ammo"], "the right Ctrl did not fire")
         c(r.end["menu"] == 50, f"Esc is not the menu: {r.end}")
+    return c
+
+
+@case("play-every-key")
+def _(lab, golden, notes):
+    """None of a keyboard's keys opens the console, where all the others would end up"""
+    c = Check()
+    r = lab.run("play-every-key", EVERY)
+    if c.ran(r):
+        way = math.hypot(r.end["x"] - r.at(289)["x"], r.end["y"] - r.at(289)["y"])
+        c(way > 1000, f"after all of them the arrows walk only {way:.0f}: {r.end}")
     return c
 
 
